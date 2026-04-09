@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX Fitness | Premium Training Facility</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            lime: '#CCFF00',
+                            cyan: '#00F0FF',
+                            pink: '#FF006E',
+                        },
+                        dark: {
+                            900: '#0A0A0A',
+                            800: '#141414',
+                            700: '#1E1E1E',
+                        },
+                        steel: '#2A2A2A',
+                    },
+                    fontFamily: {
+                        display: ['Oswald', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A0A0A;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        /* Page Transition */
+        .page-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #CCFF00;
+            z-index: 9999;
+            transform: translateY(100%);
+            pointer-events: none;
+        }
+        
+        /* Magnetic Button */
+        .magnetic-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .magnetic-btn-inner {
+            pointer-events: none;
+        }
+        
+        /* Text Split Animation */
+        .split-line {
+            display: block;
+            overflow: hidden;
+        }
+        
+        .split-line-inner {
+            display: block;
+            transform: translateY(100%);
+        }
+        
+        /* Glitch Effect */
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+        
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+        }
+        
+        /* Neon Glow */
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(204, 255, 0, 0.5),
+                        0 0 40px rgba(204, 255, 0, 0.3),
+                        0 0 60px rgba(204, 255, 0, 0.1);
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 10px rgba(204, 255, 0, 0.8),
+                         0 0 20px rgba(204, 255, 0, 0.4);
+        }
+        
+        /* Service Cards */
+        .service-card {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        
+        /* Class Cards */
+        .class-card {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        
+        /* Trainer Cards */
+        .trainer-card {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        
+        /* Progress Bar Animation */
+        .progress-bar {
+            width: 0;
+            transition: width 1.5s ease-out;
+        }
+        
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Video Background */
+        .video-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+        
+        /* Scanline Effect */
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.2) 50%,
+                rgba(0,0,0,0.2)
+            );
+            background-size: 100% 4px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.1;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #CCFF00;
+            border-radius: 4px;
+        }
+        
+        /* Form Styling */
+        .form-input {
+            background: rgba(42, 42, 42, 0.8);
+            border: 1px solid rgba(204, 255, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            border-color: #CCFF00;
+            box-shadow: 0 0 0 3px rgba(204, 255, 0, 0.1);
+            outline: none;
+        }
+        
+        /* Counter Animation */
+        .counter-value {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Before/After Slider */
+        .before-after-container {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Navigation */
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #CCFF00;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .float-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Pulse Animation */
+        @keyframes pulse-neon {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(204, 255, 0, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(204, 255, 0, 0); }
+        }
+        
+        .pulse-neon {
+            animation: pulse-neon 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Page Transition Overlay -->
+    <div class="page-transition" id="pageTransition"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-dark-900/90 backdrop-blur-md border-b border-white/10 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2 cursor-pointer glitch-hover" onclick="navigateTo('home')">
+                    <i class="fas fa-bolt text-neon-lime text-3xl"></i>
+                    <span class="font-display font-bold text-3xl tracking-tighter">APEX<span class="text-neon-lime">.</span></span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="navigateTo('home')" class="nav-link text-sm font-medium tracking-wide uppercase text-white/80 hover:text-white transition-colors" data-page="home">Home</button>
+                    <button onclick="navigateTo('classes')" class="nav-link text-sm font-medium tracking-wide uppercase text-white/80 hover:text-white transition-colors" data-page="classes">Classes</button>
+                    <button onclick="navigateTo('trainers')" class="nav-link text-sm font-medium tracking-wide uppercase text-white/80 hover:text-white transition-colors" data-page="trainers">Trainers</button>
+                    <button onclick="navigateTo('membership')" class="nav-link text-sm font-medium tracking-wide uppercase text-white/80 hover:text-white transition-colors" data-page="membership">Membership</button>
+                    <button onclick="navigateTo('contact')" class="nav-link text-sm font-medium tracking-wide uppercase text-white/80 hover:text-white transition-colors" data-page="contact">Contact</button>
+                </div>
+                
+                <button onclick="navigateTo('contact')" class="magnetic-btn bg-neon-lime text-dark-900 px-6 py-3 rounded-none font-bold text-sm uppercase tracking-wider pulse-neon hidden md:flex hover:bg-white transition-colors">
+                    <span class="magnetic-btn-inner flex items-center gap-2">
+                        <i class="fas fa-fire"></i>
+                        Start Free Trial
+                    </span>
+                </button>
+                
+                <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-dark-800 border-t border-white/10" id="mobileMenu">
+            <div class="px-4 py-4 space-y-3">
+                <button onclick="navigateTo('home')" class="block w-full text-left py-3 text-white font-medium border-b border-white/10">Home</button>
+                <button onclick="navigateTo('classes')" class="block w-full text-left py-3 text-white font-medium border-b border-white/10">Classes</button>
+                <button onclick="navigateTo('trainers')" class="block w-full text-left py-3 text-white font-medium border-b border-white/10">Trainers</button>
+                <button onclick="navigateTo('membership')" class="block w-full text-left py-3 text-white font-medium border-b border-white/10">Membership</button>
+                <button onclick="navigateTo('contact')" class="block w-full text-left py-3 text-neon-lime font-bold">Start Free Trial</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE 1: HOME -->
+    <section id="home" class="page-section min-h-screen pt-20">
+        <!-- Hero Section with Video Background -->
+        <div class="relative min-h-screen flex items-center overflow-hidden">
+            <!-- Video Background -->
+            <div class="absolute inset-0 z-0">
+                <video autoplay muted loop playsinline class="video-bg">
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-man-doing-crossfit-exercises-with-a-rope-40766-large.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-r from-dark-900 via-dark-900/80 to-dark-900/40"></div>
+                <div class="scanlines"></div>
+            </div>
+            
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+                <div class="max-w-3xl">
+                    <div class="hero-badge inline-flex items-center gap-2 bg-neon-lime/10 border border-neon-lime/30 rounded-none px-4 py-2 mb-6 opacity-0">
+                        <span class="w-2 h-2 bg-neon-lime rounded-full animate-pulse"></span>
+                        <span class="text-neon-lime text-sm font-bold tracking-wider uppercase">24/7 Access • Premium Equipment</span>
+                    </div>
+                    
+                    <h1 class="font-display font-bold text-6xl md:text-8xl lg:text-9xl leading-[0.85] mb-6 tracking-tighter hero-headline">
+                        <span class="split-line"><span class="split-line-inner">FORGE</span></span>
+                        <span class="split-line"><span class="split-line-inner text-neon-lime neon-text">YOUR</span></span>
+                        <span class="split-line"><span class="split-line-inner">LEGACY</span></span>
+                    </h1>
+                    
+                    <p class="text-xl md:text-2xl text-white/70 mb-8 max-w-xl leading-relaxed hero-subtext opacity-0 font-light">
+                        State-of-the-art facility meets elite coaching. Transform your body, elevate your mind, join the elite.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4 hero-cta opacity-0">
+                        <button onclick="navigateTo('contact')" class="magnetic-btn bg-neon-lime text-dark-900 px-10 py-5 rounded-none font-bold text-lg uppercase tracking-wider hover:bg-white transition-all duration-300 neon-glow">
+                            <span class="magnetic-btn-inner flex items-center gap-3">
+                                Claim Free Week
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </button>
+                        
+                        <button onclick="scrollToSection('video-tour')" class="magnetic-btn border-2 border-white/30 hover:border-neon-lime text-white hover:text-neon-lime px-10 py-5 rounded-none font-bold text-lg uppercase tracking-wider transition-all duration-300">
+                            <span class="magnetic-btn-inner flex items-center gap-2">
+                                <i class="fas fa-play"></i>
+                                Virtual Tour
+                            </span>
+                        </button>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-8 border-t border-white/10 hero-stats opacity-0">
+                        <div>
+                            <div class="font-display font-bold text-4xl md:text-5xl text-neon-lime counter-value" data-target="45">0</div>
+                            <div class="text-xs text-white/50 uppercase tracking-wider mt-1">Weekly Classes</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-4xl md:text-5xl text-neon-lime counter-value" data-target="15000">0</div>
+                            <div class="text-xs text-white/50 uppercase tracking-wider mt-1">Sq Ft Facility</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-4xl md:text-5xl text-neon-lime counter-value" data-target="20">0</div>
+                            <div class="text-xs text-white/50 uppercase tracking-wider mt-1">Elite Trainers</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-4xl md:text-5xl text-neon-lime counter-value" data-target="500">0</div>
+                            <div class="text-xs text-white/50 uppercase tracking-wider mt-1">Members Strong</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Floating Elements -->
+            <div class="absolute right-10 top-1/3 w-32 h-32 border border-neon-lime/20 rounded-full float-element hidden lg:block"></div>
+            <div class="absolute right-20 bottom-1/4 w-24 h-24 border border-neon-cyan/20 rounded-full float-element hidden lg:block" style="animation-delay: -3s;"></div>
+        </div>
+
+        <!-- Marquee Text -->
+        <div class="bg-neon-lime py-4 overflow-hidden">
+            <div class="marquee-container">
+                <div class="marquee-content font-display font-bold text-dark-900 text-2xl uppercase tracking-wider">
+                    <span class="mx-8">HYROX Training</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">CrossFit</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Personal Training</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Olympic Lifting</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Recovery Lab</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Nutrition Coaching</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">HYROX Training</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">CrossFit</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Personal Training</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Olympic Lifting</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Recovery Lab</span>
+                    <span class="mx-8">•</span>
+                    <span class="mx-8">Nutrition Coaching</span>
+                    <span class="mx-8">•</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Programs -->
+        <div class="py-24 bg-dark-900 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-5">
+                <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 50px 50px;"></div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 section-header">
+                    <div>
+                        <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-2 block">Training Programs</span>
+                        <h2 class="font-display font-bold text-5xl md:text-6xl tracking-tight">TRAIN IN <span class="text-neon-lime">EXCELLENCE</span></h2>
+                    </div>
+                    <button onclick="navigateTo('classes')" class="mt-6 md:mt-0 text-white/60 hover:text-neon-lime transition-colors flex items-center gap-2 uppercase tracking-wider text-sm font-bold">
+                        View All Programs <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Program 1 -->
+                    <div class="service-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-lime/50 transition-all duration-500">
+                        <div class="h-80 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80" alt="HYROX Training" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                            <div class="absolute top-4 left-4 bg-neon-lime text-dark-900 px-3 py-1 text-xs font-bold uppercase">Trending</div>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex items-center gap-2 mb-3 text-neon-lime text-sm uppercase tracking-wider font-bold">
+                                <i class="fas fa-fire"></i> High Intensity
+                            </div>
+                            <h3 class="font-display font-bold text-3xl mb-3">HYROX Training</h3>
+                            <p class="text-white/60 mb-6">Competitive fitness racing preparation. Functional training combined with endurance work.</p>
+                            <div class="flex justify-between items-center pt-6 border-t border-white/10">
+                                <span class="text-white/40 text-sm">45 min</span>
+                                <button class="text-neon-lime font-bold uppercase text-sm tracking-wider flex items-center gap-2 group-hover:gap-3 transition-all">
+                                    Learn More <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Program 2 -->
+                    <div class="service-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-cyan/50 transition-all duration-500">
+                        <div class="h-80 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80" alt="Olympic Lifting" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex items-center gap-2 mb-3 text-neon-cyan text-sm uppercase tracking-wider font-bold">
+                                <i class="fas fa-dumbbell"></i> Strength
+                            </div>
+                            <h3 class="font-display font-bold text-3xl mb-3">Olympic Lifting</h3>
+                            <p class="text-white/60 mb-6">Master the snatch and clean & jerk. Technical coaching for all skill levels.</p>
+                            <div class="flex justify-between items-center pt-6 border-t border-white/10">
+                                <span class="text-white/40 text-sm">60 min</span>
+                                <button class="text-neon-cyan font-bold uppercase text-sm tracking-wider flex items-center gap-2 group-hover:gap-3 transition-all">
+                                    Learn More <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Program 3 -->
+                    <div class="service-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-pink/50 transition-all duration-500">
+                        <div class="h-80 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80" alt="Personal Training" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                            <div class="absolute top-4 left-4 bg-neon-pink text-white px-3 py-1 text-xs font-bold uppercase">Premium</div>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex items-center gap-2 mb-3 text-neon-pink text-sm uppercase tracking-wider font-bold">
+                                <i class="fas fa-user-ninja"></i> 1-on-1
+                            </div>
+                            <h3 class="font-display font-bold text-3xl mb-3">Elite Personal Training</h3>
+                            <p class="text-white/60 mb-6">Customized programming with dedicated coaches. Nutrition and recovery included.</p>
+                            <div class="flex justify-between items-center pt-6 border-t border-white/10">
+                                <span class="text-white/40 text-sm">50 min</span>
+                                <button class="text-neon-pink font-bold uppercase text-sm tracking-wider flex items-center gap-2 group-hover:gap-3 transition-all">
+                                    Learn More <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Why Choose Us / Differentiators -->
+        <div class="py-24 bg-dark-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    <div class="section-header">
+                        <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-2 block">Why Apex</span>
+                        <h2 class="font-display font-bold text-5xl md:text-6xl mb-6">ELEVATE <span class="text-neon-lime">EVERYTHING</span></h2>
+                        <p class="text-white/60 text-lg mb-8 leading-relaxed">We're not just a gym. We're a performance facility designed for those who refuse to settle for average.</p>
+                        
+                        <div class="space-y-6">
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 bg-neon-lime/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-microchip text-neon-lime text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-xl mb-1">Smart Equipment</h4>
+                                    <p class="text-white/50">Wired for performance tracking. Every rep, every set, every PR logged automatically.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 bg-neon-cyan/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-heartbeat text-neon-cyan text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-xl mb-1">Recovery Lab</h4>
+                                    <p class="text-white/50">Cryotherapy, infrared saunas, Normatec compression. Train hard, recover harder.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 bg-neon-pink/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-users text-neon-pink text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-xl mb-1">Elite Community</h4>
+                                    <p class="text-white/50">Surround yourself with driven individuals. Group challenges, competitions, and events.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -inset-4 bg-gradient-to-r from-neon-lime/20 to-neon-cyan/20 blur-3xl"></div>
+                        <img src="https://images.unsplash.com/photo-1534258936925-c48947387e3b?w=800&q=80" alt="Gym Facility" class="relative rounded-none shadow-2xl border border-white/10">
+                        
+                        <!-- Floating Stats Card -->
+                        <div class="absolute -bottom-6 -left-6 bg-dark-900 border border-neon-lime/30 p-6 rounded-none">
+                            <div class="font-display font-bold text-4xl text-neon-lime mb-1">98%</div>
+                            <div class="text-white/60 text-sm uppercase tracking-wider">Member Retention</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transformation Stories -->
+        <div class="py-24 bg-dark-900 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16">
+                    <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-2 block">Real Results</span>
+                    <h2 class="font-display font-bold text-5xl md:text-6xl">TRANSFORMATION <span class="text-neon-lime">STORIES</span></h2>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Story 1 -->
+                    <div class="service-card bg-dark-800 border border-white/10 p-8 rounded-none hover:border-neon-lime/30 transition-all">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="Member" class="w-16 h-16 rounded-none object-cover border-2 border-neon-lime">
+                            <div>
+                                <div class="font-display font-bold text-lg">Marcus Chen</div>
+                                <div class="text-white/40 text-sm">Member since 2024</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-lime">-45</div>
+                                <div class="text-xs text-white/40 uppercase">Lbs Lost</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-lime">+8</div>
+                                <div class="text-xs text-white/40 uppercase">Muscle Lbs</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-lime">315</div>
+                                <div class="text-xs text-white/40 uppercase">Deadlift PR</div>
+                            </div>
+                        </div>
+                        <p class="text-white/60 italic">"APEX completely changed my approach to fitness. The coaches pushed me beyond what I thought possible."</p>
+                    </div>
+                    
+                    <!-- Story 2 -->
+                    <div class="service-card bg-dark-800 border border-white/10 p-8 rounded-none hover:border-neon-cyan/30 transition-all">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" alt="Member" class="w-16 h-16 rounded-none object-cover border-2 border-neon-cyan">
+                            <div>
+                                <div class="font-display font-bold text-lg">Sarah Williams</div>
+                                <div class="text-white/40 text-sm">Member since 2023</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-cyan">12%</div>
+                                <div class="text-xs text-white/40 uppercase">Body Fat</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-cyan">145</div>
+                                <div class="text-xs text-white/40 uppercase">Clean & Jerk</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-cyan">1st</div>
+                                <div class="text-xs text-white/40 uppercase">HYROX Race</div>
+                            </div>
+                        </div>
+                        <p class="text-white/60 italic">"From complete beginner to competitive athlete in 18 months. The programming here is next level."</p>
+                    </div>
+                    
+                    <!-- Story 3 -->
+                    <div class="service-card bg-dark-800 border border-white/10 p-8 rounded-none hover:border-neon-pink/30 transition-all">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Member" class="w-16 h-16 rounded-none object-cover border-2 border-neon-pink">
+                            <div>
+                                <div class="font-display font-bold text-lg">David Park</div>
+                                <div class="text-white/40 text-sm">Member since 2022</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-pink">-60</div>
+                                <div class="text-xs text-white/40 uppercase">Lbs Lost</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-pink">5x</div>
+                                <div class="text-xs text-white/40 uppercase">Strength Gain</div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-2xl text-neon-pink">0</div>
+                                <div class="text-xs text-white/40 uppercase">Medications</div>
+                            </div>
+                        </div>
+                        <p class="text-white/60 italic">"Doctors said I needed meds for life. APEX said I needed a barbell. They were right."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 2: CLASSES -->
+    <section id="classes" class="page-section hidden min-h-screen pt-20">
+        <div class="bg-dark-900">
+            <!-- Hero -->
+            <div class="relative py-24 bg-dark-800 overflow-hidden">
+                <div class="absolute inset-0 opacity-30">
+                    <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=1920&q=80" class="w-full h-full object-cover" alt="Classes">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-dark-800/90 to-dark-800"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                    <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-4 block">Weekly Schedule</span>
+                    <h1 class="font-display font-bold text-6xl md:text-8xl mb-6 tracking-tight">CLASS <span class="text-neon-lime">SCHEDULE</span></h1>
+                    <p class="text-xl text-white/60 max-w-2xl mx-auto">45+ classes per week. From HIIT to yoga, find your perfect training session.</p>
+                </div>
+            </div>
+
+            <!-- Class Schedule -->
+            <div class="py-24">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Day Tabs -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-12">
+                        <button class="day-tab active px-6 py-3 bg-neon-lime text-dark-900 font-bold uppercase tracking-wider text-sm" data-day="monday">Mon</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="tuesday">Tue</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="wednesday">Wed</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="thursday">Thu</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="friday">Fri</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="saturday">Sat</button>
+                        <button class="day-tab px-6 py-3 bg-dark-800 text-white border border-white/20 font-bold uppercase tracking-wider text-sm hover:border-neon-lime transition-colors" data-day="sunday">Sun</button>
+                    </div>
+
+                    <!-- Class Grid -->
+                    <div class="grid gap-4" id="classGrid">
+                        <!-- Monday Classes -->
+                        <div class="class-card bg-dark-800 border border-white/10 p-6 rounded-none flex flex-col md:flex-row items-center gap-6 hover:border-neon-lime/30 transition-all">
+                            <div class="md:w-32 text-center md:text-left">
+                                <div class="font-display font-bold text-2xl text-neon-lime">06:00</div>
+                                <div class="text-white/40 text-sm">AM</div>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-display font-bold text-2xl mb-1">HYROX Conditioning</h3>
+                                <p class="text-white/50 text-sm">High intensity functional training • Coach Mike</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-white/40 text-sm">45 min</span>
+                                <span class="px-3 py-1 bg-neon-lime/10 text-neon-lime text-xs font-bold uppercase">12 spots left</span>
+                                <button onclick="navigateTo('contact')" class="px-6 py-3 bg-white/5 hover:bg-neon-lime hover:text-dark-900 text-white font-bold uppercase text-sm transition-all">Book</button>
+                            </div>
+                        </div>
+
+                        <div class="class-card bg-dark-800 border border-white/10 p-6 rounded-none flex flex-col md:flex-row items-center gap-6 hover:border-neon-cyan/30 transition-all">
+                            <div class="md:w-32 text-center md:text-left">
+                                <div class="font-display font-bold text-2xl text-neon-cyan">07:00</div>
+                                <div class="text-white/40 text-sm">AM</div>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-display font-bold text-2xl mb-1">Olympic Lifting</h3>
+                                <p class="text-white/50 text-sm">Technical barbell work • Coach Sarah</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-white/40 text-sm">60 min</span>
+                                <span class="px-3 py-1 bg-neon-cyan/10 text-neon-cyan text-xs font-bold uppercase">8 spots left</span>
+                                <button onclick="navigateTo('contact')" class="px-6 py-3 bg-white/5 hover:bg-neon-cyan hover:text-dark-900 text-white font-bold uppercase text-sm transition-all">Book</button>
+                            </div>
+                        </div>
+
+                        <div class="class-card bg-dark-800 border border-white/10 p-6 rounded-none flex flex-col md:flex-row items-center gap-6 hover:border-neon-pink/30 transition-all">
+                            <div class="md:w-32 text-center md:text-left">
+                                <div class="font-display font-bold text-2xl text-neon-pink">12:00</div>
+                                <div class="text-white/40 text-sm">PM</div>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-display font-bold text-2xl mb-1">Power Hour</h3>
+                                <p class="text-white/50 text-sm">Strength & conditioning • Coach Alex</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-white/40 text-sm">60 min</span>
+                                <span class="px-3 py-1 bg-neon-pink/10 text-neon-pink text-xs font-bold uppercase">Waitlist</span>
+                                <button onclick="navigateTo('contact')" class="px-6 py-3 bg-white/5 hover:bg-neon-pink hover:text-white text-white font-bold uppercase text-sm transition-all">Join</button>
+                            </div>
+                        </div>
+
+                        <div class="class-card bg-dark-800 border border-white/10 p-6 rounded-none flex flex-col md:flex-row items-center gap-6 hover:border-neon-lime/30 transition-all">
+                            <div class="md:w-32 text-center md:text-left">
+                                <div class="font-display font-bold text-2xl text-neon-lime">17:30</div>
+                                <div class="text-white/40 text-sm">PM</div>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-display font-bold text-2xl mb-1">CrossFit WOD</h3>
+                                <p class="text-white/50 text-sm">Workout of the day • Coach Marcus</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-white/40 text-sm">60 min</span>
+                                <span class="px-3 py-1 bg-neon-lime/10 text-neon-lime text-xs font-bold uppercase">15 spots left</span>
+                                <button onclick="navigateTo('contact')" class="px-6 py-3 bg-white/5 hover:bg-neon-lime hover:text-dark-900 text-white font-bold uppercase text-sm transition-all">Book</button>
+                            </div>
+                        </div>
+
+                        <div class="class-card bg-dark-800 border border-white/10 p-6 rounded-none flex flex-col md:flex-row items-center gap-6 hover:border-neon-cyan/30 transition-all">
+                            <div class="md:w-32 text-center md:text-left">
+                                <div class="font-display font-bold text-2xl text-neon-cyan">19:00</div>
+                                <div class="text-white/40 text-sm">PM</div>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="font-display font-bold text-2xl mb-1">Mobility & Recovery</h3>
+                                <p class="text-white/50 text-sm">Yoga flow & stretching • Coach Jen</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-white/40 text-sm">45 min</span>
+                                <span class="px-3 py-1 bg-neon-cyan/10 text-neon-cyan text-xs font-bold uppercase">20 spots left</span>
+                                <button onclick="navigateTo('contact')" class="px-6 py-3 bg-white/5 hover:bg-neon-cyan hover:text-dark-900 text-white font-bold uppercase text-sm transition-all">Book</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 3: TRAINERS -->
+    <section id="trainers" class="page-section hidden min-h-screen pt-20">
+        <div class="bg-dark-900">
+            <!-- Hero -->
+            <div class="relative py-24 bg-dark-800 overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1920&q=80" class="w-full h-full object-cover" alt="Trainers">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-dark-800/90 to-dark-800"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                    <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-4 block">Expert Coaching</span>
+                    <h1 class="font-display font-bold text-6xl md:text-8xl mb-6 tracking-tight">ELITE <span class="text-neon-lime">TRAINERS</span></h1>
+                    <p class="text-xl text-white/60 max-w-2xl mx-auto">World-class coaches dedicated to your transformation.</p>
+                </div>
+            </div>
+
+            <!-- Trainers Grid -->
+            <div class="py-24">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Trainer 1 -->
+                        <div class="trainer-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-lime/50 transition-all duration-500">
+                            <div class="h-96 overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=600&q=80" alt="Coach Mike" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                                <div class="absolute top-4 right-4 bg-neon-lime text-dark-900 px-3 py-1 text-xs font-bold uppercase">Head Coach</div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-2xl mb-1">Mike "The Tank" Johnson</h3>
+                                <p class="text-neon-lime text-sm uppercase tracking-wider mb-3">HYROX & Conditioning</p>
+                                <p class="text-white/50 text-sm mb-4">Former competitive CrossFit athlete. 10+ years coaching elite performers.</p>
+                                <div class="flex gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">CF-L3</span>
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">USAW</span>
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">PN-1</span>
+                                </div>
+                                <button onclick="navigateTo('contact')" class="w-full py-3 border border-neon-lime/30 text-neon-lime font-bold uppercase text-sm hover:bg-neon-lime hover:text-dark-900 transition-all">Book Session</button>
+                            </div>
+                        </div>
+
+                        <!-- Trainer 2 -->
+                        <div class="trainer-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-cyan/50 transition-all duration-500">
+                            <div class="h-96 overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=600&q=80" alt="Coach Sarah" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-2xl mb-1">Sarah Chen</h3>
+                                <p class="text-neon-cyan text-sm uppercase tracking-wider mb-3">Olympic Lifting</p>
+                                <p class="text-white/50 text-sm mb-4">National weightlifting champion. Specializes in technical mastery and mobility.</p>
+                                <div class="flex gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">USAW-L2</span>
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">CSCS</span>
+                                </div>
+                                <button onclick="navigateTo('contact')" class="w-full py-3 border border-neon-cyan/30 text-neon-cyan font-bold uppercase text-sm hover:bg-neon-cyan hover:text-dark-900 transition-all">Book Session</button>
+                            </div>
+                        </div>
+
+                        <!-- Trainer 3 -->
+                        <div class="trainer-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-pink/50 transition-all duration-500">
+                            <div class="h-96 overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80" alt="Coach Alex" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                                <div class="absolute top-4 right-4 bg-neon-pink text-white px-3 py-1 text-xs font-bold uppercase">Nutrition</div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-2xl mb-1">Alex Rivera</h3>
+                                <p class="text-neon-pink text-sm uppercase tracking-wider mb-3">Strength & Nutrition</p>
+                                <p class="text-white/50 text-sm mb-4">Body composition specialist. Precision nutrition certified. Results-driven.</p>
+                                <div class="flex gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">PN-L2</span>
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">ISSA</span>
+                                </div>
+                                <button onclick="navigateTo('contact')" class="w-full py-3 border border-neon-pink/30 text-neon-pink font-bold uppercase text-sm hover:bg-neon-pink hover:text-white transition-all">Book Session</button>
+                            </div>
+                        </div>
+
+                        <!-- Trainer 4 -->
+                        <div class="trainer-card group relative bg-dark-800 rounded-none overflow-hidden border border-white/10 hover:border-neon-lime/50 transition-all duration-500">
+                            <div class="h-96 overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1609899464726-209befea066c?w=600&q=80" alt="Coach Marcus" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-2xl mb-1">Marcus Thompson</h3>
+                                <p class="text-neon-lime text-sm uppercase tracking-wider mb-3">CrossFit & Mobility</p>
+                                <p class="text-white/50 text-sm mb-4">Movement specialist. Focuses on injury prevention and longevity.</p>
+                                <div class="flex gap-2 mb-4">
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">CF-L2</span>
+                                    <span class="px-2 py-1 bg-white/5 text-white/60 text-xs">FRC</span>
+                                </div>
+                                <button onclick="navigateTo('contact')" class="w-full py-3 border border-neon-lime/30 text-neon-lime font-bold uppercase text-sm hover:bg-neon-lime hover:text-dark-900 transition-all">Book Session</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 4: MEMBERSHIP -->
+    <section id="membership" class="page-section hidden min-h-screen pt-20">
+        <div class="bg-dark-900">
+            <!-- Hero -->
+            <div class="relative py-24 bg-dark-800 overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80" class="w-full h-full object-cover" alt="Membership">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-dark-800/90 to-dark-800"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                    <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-4 block">Investment</span>
+                    <h1 class="font-display font-bold text-6xl md:text-8xl mb-6 tracking-tight">MEMBERSHIP <span class="text-neon-lime">TIERS</span></h1>
+                    <p class="text-xl text-white/60 max-w-2xl mx-auto">Transparent pricing. No hidden fees. Cancel anytime.</p>
+                </div>
+            </div>
+
+            <!-- Pricing Cards -->
+            <div class="py-24">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Basic -->
+                        <div class="service-card bg-dark-800 border border-white/10 p-8 rounded-none hover:border-white/30 transition-all relative">
+                            <div class="mb-8">
+                                <h3 class="font-display font-bold text-2xl mb-2">BASE</h3>
+                                <p class="text-white/50 text-sm">For the self-motivated</p>
+                            </div>
+                            <div class="mb-8">
+                                <span class="font-display font-bold text-5xl text-white">$79</span>
+                                <span class="text-white/50">/month</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center gap-3 text-white/80">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    24/7 Gym Access
+                                </li>
+                                <li class="flex items-center gap-3 text-white/80">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Open Gym Equipment
+                                </li>
+                                <li class="flex items-center gap-3 text-white/80">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Locker Room Access
+                                </li>
+                                <li class="flex items-center gap-3 text-white/40">
+                                    <i class="fas fa-times"></i>
+                                    Group Classes
+                                </li>
+                                <li class="flex items-center gap-3 text-white/40">
+                                    <i class="fas fa-times"></i>
+                                    Personal Training
+                                </li>
+                            </ul>
+                            <button onclick="navigateTo('contact')" class="w-full py-4 border border-white/20 text-white font-bold uppercase tracking-wider hover:bg-white hover:text-dark-900 transition-all">Get Started</button>
+                        </div>
+
+                        <!-- Pro - Featured -->
+                        <div class="service-card bg-dark-800 border-2 border-neon-lime p-8 rounded-none relative transform md:-translate-y-4">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-neon-lime text-dark-900 px-4 py-1 font-bold uppercase text-xs tracking-wider">Most Popular</div>
+                            <div class="mb-8">
+                                <h3 class="font-display font-bold text-2xl mb-2 text-neon-lime">PRO</h3>
+                                <p class="text-white/50 text-sm">For the committed</p>
+                            </div>
+                            <div class="mb-8">
+                                <span class="font-display font-bold text-5xl text-neon-lime">$149</span>
+                                <span class="text-white/50">/month</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Everything in BASE
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Unlimited Group Classes
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Recovery Lab Access
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-lime"></i>
+                                    Nutrition Consultation
+                                </li>
+                                <li class="flex items-center gap-3 text-white/40">
+                                    <i class="fas fa-times"></i>
+                                    Personal Training
+                                </li>
+                            </ul>
+                            <button onclick="navigateTo('contact')" class="w-full py-4 bg-neon-lime text-dark-900 font-bold uppercase tracking-wider hover:bg-white transition-all neon-glow">Get Started</button>
+                        </div>
+
+                        <!-- Elite -->
+                        <div class="service-card bg-dark-800 border border-white/10 p-8 rounded-none hover:border-neon-pink/50 transition-all relative">
+                            <div class="mb-8">
+                                <h3 class="font-display font-bold text-2xl mb-2 text-neon-pink">ELITE</h3>
+                                <p class="text-white/50 text-sm">For the obsessed</p>
+                            </div>
+                            <div class="mb-8">
+                                <span class="font-display font-bold text-5xl text-neon-pink">$299</span>
+                                <span class="text-white/50">/month</span>
+                            </div>
+                            <ul class="space-y-4 mb-8">
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-pink"></i>
+                                    Everything in PRO
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-pink"></i>
+                                    4 PT Sessions/Month
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-pink"></i>
+                                    Custom Programming
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-pink"></i>
+                                    Body Composition Tracking
+                                </li>
+                                <li class="flex items-center gap-3 text-white">
+                                    <i class="fas fa-check text-neon-pink"></i>
+                                    Priority Class Booking
+                                </li>
+                            </ul>
+                            <button onclick="navigateTo('contact')" class="w-full py-4 border border-neon-pink/30 text-neon-pink font-bold uppercase tracking-wider hover:bg-neon-pink hover:text-white transition-all">Get Started</button>
+                        </div>
+                    </div>
+
+                    <!-- FAQ -->
+                    <div class="mt-24 max-w-3xl mx-auto">
+                        <h3 class="font-display font-bold text-3xl text-center mb-12">FREQUENTLY ASKED QUESTIONS</h3>
+                        <div class="space-y-4">
+                            <div class="bg-dark-800 border border-white/10 rounded-none">
+                                <button class="w-full p-6 text-left flex justify-between items-center" onclick="toggleFaq(this)">
+                                    <span class="font-bold">What's included in the free trial?</span>
+                                    <i class="fas fa-chevron-down transition-transform"></i>
+                                </button>
+                                <div class="hidden px-6 pb-6 text-white/60">
+                                    7 days of full PRO access. Try all classes, equipment, and recovery facilities. No credit card required.
+                                </div>
+                            </div>
+                            <div class="bg-dark-800 border border-white/10 rounded-none">
+                                <button class="w-full p-6 text-left flex justify-between items-center" onclick="toggleFaq(this)">
+                                    <span class="font-bold">Can I freeze my membership?</span>
+                                    <i class="fas fa-chevron-down transition-transform"></i>
+                                </button>
+                                <div class="hidden px-6 pb-6 text-white/60">
+                                    Yes, freeze up to 3 months per year for travel or medical reasons. No fees.
+                                </div>
+                            </div>
+                            <div class="bg-dark-800 border border-white/10 rounded-none">
+                                <button class="w-full p-6 text-left flex justify-between items-center" onclick="toggleFaq(this)">
+                                    <span class="font-bold">Do you offer corporate discounts?</span>
+                                    <i class="fas fa-chevron-down transition-transform"></i>
+                                </button>
+                                <div class="hidden px-6 pb-6 text-white/60">
+                                    Yes, 15% off for companies with 10+ employees. Contact us for group rates.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 5: CONTACT -->
+    <section id="contact" class="page-section hidden min-h-screen pt-20">
+        <div class="min-h-screen bg-dark-900 relative overflow-hidden">
+            <!-- Background Elements -->
+            <div class="absolute top-0 right-0 w-1/2 h-full bg-dark-800/50"></div>
+            <div class="absolute top-40 left-20 w-64 h-64 bg-neon-lime/5 rounded-full blur-3xl"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
+                <div class="grid lg:grid-cols-2 gap-16">
+                    <!-- Contact Info -->
+                    <div class="section-header">
+                        <span class="text-neon-lime text-sm font-bold uppercase tracking-widest mb-2 block">Start Today</span>
+                        <h2 class="font-display font-bold text-5xl md:text-7xl mb-6">JOIN THE <span class="text-neon-lime">ELITE</span></h2>
+                        <p class="text-white/60 text-lg mb-8 leading-relaxed">Ready to transform? Claim your free week and experience the APEX difference.</p>
+                        
+                        <div class="space-y-6 mb-12">
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-neon-lime/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt text-neon-lime text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-lg mb-1">Location</h4>
+                                    <p class="text-white/60">1234 Power Street<br>Downtown District, Metro City</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-neon-cyan/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-clock text-neon-cyan text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-lg mb-1">Hours</h4>
+                                    <p class="text-white/60">24/7 Member Access<br>Staffed: 5AM - 11PM</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-neon-pink/10 rounded-none flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-phone-alt text-neon-pink text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-lg mb-1">Contact</h4>
+                                    <p class="text-white/60">(555) 123-4567<br>info@apexfitness.com</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Placeholder -->
+                        <div class="h-64 bg-dark-800 border border-white/10 rounded-none relative overflow-hidden">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marked-alt text-neon-lime text-4xl mb-3"></i>
+                                    <p class="text-white/60">Interactive Map</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Signup Form -->
+                    <div class="bg-dark-800 border border-white/10 p-8 md:p-12 rounded-none service-card">
+                        <h3 class="font-display font-bold text-3xl mb-2">CLAIM FREE WEEK</h3>
+                        <p class="text-white/50 mb-8">No commitment. No credit card. Just results.</p>
+                        
+                        <form id="signupForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">First Name</label>
+                                    <input type="text" class="form-input w-full px-4 py-4 rounded-none text-white placeholder-white/30" placeholder="JOHN" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">Last Name</label>
+                                    <input type="text" class="form-input w-full px-4 py-4 rounded-none text-white placeholder-white/30" placeholder="DOE" required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">Email</label>
+                                <input type="email" class="form-input w-full px-4 py-4 rounded-none text-white placeholder-white/30" placeholder="john@example.com" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">Phone</label>
+                                <input type="tel" class="form-input w-full px-4 py-4 rounded-none text-white placeholder-white/30" placeholder="(555) 123-4567" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">Fitness Goal</label>
+                                <select class="form-input w-full px-4 py-4 rounded-none text-white" required>
+                                    <option value="" disabled selected>SELECT GOAL</option>
+                                    <option value="lose-weight">Lose Weight</option>
+                                    <option value="build-muscle">Build Muscle</option>
+                                    <option value="improve-endurance">Improve Endurance</option>
+                                    <option value="compete">Competitive Training</option>
+                                    <option value="general">General Fitness</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-white/80 mb-2 uppercase tracking-wider">How did you hear about us?</label>
+                                <select class="form-input w-full px-4 py-4 rounded-none text-white">
+                                    <option value="" disabled selected>SELECT OPTION</option>
+                                    <option value="google">Google Search</option>
+                                    <option value="social">Social Media</option>
+                                    <option value="friend">Friend Referral</option>
+                                    <option value="event">HYROX/Event</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="magnetic-btn w-full bg-neon-lime text-dark-900 py-5 rounded-none font-bold text-lg uppercase tracking-wider hover:bg-white transition-all duration-300 neon-glow">
+                                <span class="magnetic-btn-inner flex items-center justify-center gap-3">
+                                    <i class="fas fa-bolt"></i>
+                                    START MY TRANSFORMATION
+                                </span>
+                            </button>
+                            
+                            <p class="text-xs text-white/40 text-center mt-4">
+                                By submitting, you agree to receive SMS and email communications. Reply STOP to opt out.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-800 border-t border-white/10 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-bolt text-neon-lime text-2xl"></i>
+                        <span class="font-display font-bold text-2xl">APEX.</span>
+                    </div>
+                    <p class="text-white/50 text-sm leading-relaxed">Forging elite performers since 2018. State-of-the-art facility, world-class coaching, unmatched community.</p>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold mb-4 text-neon-lime">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-white/50">
+                        <li><button onclick="navigateTo('home')" class="hover:text-white transition-colors">Home</button></li>
+                        <li><button onclick="navigateTo('classes')" class="hover:text-white transition-colors">Classes</button></li>
+                        <li><button onclick="navigateTo('trainers')" class="hover:text-white transition-colors">Trainers</button></li>
+                        <li><button onclick="navigateTo('membership')" class="hover:text-white transition-colors">Membership</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold mb-4 text-neon-lime">Programs</h4>
+                    <ul class="space-y-2 text-sm text-white/50">
+                        <li>HYROX Training</li>
+                        <li>CrossFit</li>
+                        <li>Personal Training</li>
+                        <li>Nutrition Coaching</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold mb-4 text-neon-lime">Connect</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-neon-lime hover:text-dark-900 transition-all">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-neon-lime hover:text-dark-900 transition-all">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-neon-lime hover:text-dark-900 transition-all">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-white/30 text-sm">&copy; 2026 APEX Fitness. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-white/30">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                    <a href="#" class="hover:text-white transition-colors">Waiver</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Register GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // State
+        let currentPage = 'home';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initHeroAnimations();
+            initScrollAnimations();
+            initMagneticButtons();
+            initCounters();
+            initDayTabs();
+            initFormHandling();
+        });
+        
+        // Hero Entrance Animations
+        function initHeroAnimations() {
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+            
+            tl.to(".hero-badge", {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                delay: 0.3
+            })
+            .to(".split-line-inner", {
+                y: 0,
+                duration: 1,
+                stagger: 0.1
+            }, "-=0.4")
+            .to(".hero-subtext", {
+                opacity: 1,
+                y: 0,
+                duration: 0.8
+            }, "-=0.6")
+            .to(".hero-cta", {
+                opacity: 1,
+                y: 0,
+                duration: 0.8
+            }, "-=0.4")
+            .to(".hero-stats", {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                onComplete: animateCounters
+            }, "-=0.4");
+        }
+        
+        // ScrollTrigger Animations
+        function initScrollAnimations() {
+            // Service Cards
+            gsap.utils.toArray(".service-card").forEach((card, i) => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    },
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    delay: i * 0.1,
+                    ease: "power3.out"
+                });
+            });
+            
+            // Class Cards
+            gsap.utils.toArray(".class-card").forEach((card, i) => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 90%"
+                    },
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.6,
+                    delay: i * 0.05,
+                    ease: "power3.out"
+                });
+            });
+            
+            // Trainer Cards
+            gsap.utils.toArray(".trainer-card").forEach((card, i) => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%"
+                    },
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.8,
+                    delay: i * 0.1,
+                    ease: "power3.out"
+                });
+            });
+            
+            // Section Headers
+            gsap.utils.toArray(".section-header").forEach(header => {
+                gsap.from(header, {
+                    scrollTrigger: {
+                        trigger: header,
+                        start: "top 80%"
+                    },
+                    opacity: 0,
+                    y: 30,
+                    duration: 0.8,
+                    ease: "power3.out"
+                });
+            });
+        }
+        
+        // Magnetic Button Effect
+        function initMagneticButtons() {
+            const buttons = document.querySelectorAll('.magnetic-btn');
+            
+            buttons.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    
+                    gsap.to(btn, {
+                        x: x * 0.3,
+                        y: y * 0.3,
+                        duration: 0.3,
+                        ease: "power2.out"
+                    });
+                });
+                
+                btn.addEventListener('mouseleave', () => {
+                    gsap.to(btn, {
+                        x: 0,
+                        y: 0,
+                        duration: 0.5,
+                        ease: "elastic.out(1, 0.3)"
+                    });
+                });
+            });
+        }
+        
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            
+            counters.forEach(counter => {
+                const target = parseInt(counter.dataset.target);
+                const duration = 2;
+                
+                gsap.to(counter, {
+                    innerHTML: target,
+                    duration: duration,
+                    ease: "power2.out",
+                    snap: { innerHTML: 1 },
+                    onUpdate: function() {
+                        counter.innerHTML = Math.ceil(this.targets()[0].innerHTML);
+                    }
+                });
+            });
+        }
+        
+        // Page Navigation
+        function navigateTo(pageId) {
+            if (pageId === currentPage) return;
+            
+            const transition = document.getElementById('pageTransition');
+            const sections = document.querySelectorAll('.page-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            // Update nav
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) link.classList.add('active');
+            });
+            
+            // Transition
+            const tl = gsap.timeline();
+            
+            tl.to(transition, {
+                y: 0,
+                duration: 0.4,
+                ease: "power3.inOut",
+                onComplete: () => {
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                        section.classList.remove('block');
+                    });
+                    
+                    const target = document.getElementById(pageId);
+                    target.classList.remove('hidden');
+                    target.classList.add('block');
+                    
+                    window.scrollTo(0, 0);
+                    ScrollTrigger.refresh();
+                    
+                    currentPage = pageId;
+                }
+            })
+            .to(transition, {
+                y: "-100%",
+                duration: 0.4,
+                ease: "power3.inOut",
+                delay: 0.1
+            });
+            
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+        
+        // Day Tabs
+        function initDayTabs() {
+            const tabs = document.querySelectorAll('.day-tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('active', 'bg-neon-lime', 'text-dark-900');
+                        t.classList.add('bg-dark-800', 'text-white', 'border-white/20');
+                    });
+                    tab.classList.add('active', 'bg-neon-lime', 'text-dark-900');
+                    tab.classList.remove('bg-dark-800', 'text-white', 'border-white/20');
+                    
+                    // Animate class cards
+                    gsap.fromTo('.class-card', 
+                        { opacity: 0, y: 20 },
+                        { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 }
+                    );
+                });
+            });
+        }
+        
+        // FAQ Toggle
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            content.classList.toggle('hidden');
+            icon.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+        
+        // Form Handling
+        function initFormHandling() {
+            const form = document.getElementById('signupForm');
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const btn = form.querySelector('button[type="submit"]');
+                const originalContent = btn.innerHTML;
+                
+                btn.innerHTML = '<span class="magnetic-btn-inner flex items-center justify-center gap-3"><i class="fas fa-spinner fa-spin"></i> PROCESSING...</span>';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.innerHTML = '<span class="magnetic-btn-inner flex items-center justify-center gap-3"><i class="fas fa-check"></i> YOU\'RE IN!</span>';
+                    btn.classList.remove('bg-neon-lime', 'text-dark-900');
+                    btn.classList.add('bg-white', 'text-dark-900');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalContent;
+                        btn.classList.add('bg-neon-lime', 'text-dark-900');
+                        btn.classList.remove('bg-white');
+                        btn.disabled = false;
+                        form.reset();
+                    }, 3000);
+                }, 1500);
+            });
+        }
+        
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+        
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.pageYOffset > 100) {
+                navbar.classList.add('shadow-lg', 'shadow-neon-lime/5');
+            } else {
+                navbar.classList.remove('shadow-lg', 'shadow-neon-lime/5');
+            }
+        });
+    </script>
+</body>
+</html>
